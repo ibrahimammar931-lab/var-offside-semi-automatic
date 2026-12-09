@@ -1,6 +1,6 @@
 # Semi-automated offside detection from six fixed cameras
 
-Course project for **Computer Vision** at **ENIS** (École Nationale d'Ingénieurs de Sfax), Tunisia, by **Ibrahim Ammar**, 2026.
+Course project for **Computer Vision** at **ENIS** (École Nationale d'Ingénieurs de Sfax), Tunisia.
 
 From the six synchronized videos of the ISSIA-CNR soccer dataset, the system calibrates the cameras, tracks the players and the
 ball, fuses the six views on the pitch, detects passes from the ball alone as a live system would, tests offside at the kick
