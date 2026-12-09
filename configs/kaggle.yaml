@@ -1,0 +1,19 @@
+# Settings for Kaggle (the notebooks' Kaggle paths). Inputs that are not set here are searched under /kaggle/input exactly as the
+# notebooks did (live.FUSION_DIR, recon3d.OFFSIDE_EVENTS / DATASET_DIR / MEMBERS_FILE / TRACKS_FILE, ...): attach the previous
+# notebook's output with "Add Input -> Notebook Output". Replace "your-dataset-name" with your dataset (videos, calib3d_cam*.json,
+# best.pt, osnet_x1_0_msmt17.pt).
+
+tracking:
+  DATASET_DIR: /kaggle/input/your-dataset-name
+  OUTPUT_DIR: /kaggle/working/output
+
+fusion:
+  STEP1_TRACKS_DIR: /kaggle/working/output/tracks   # Part 2 in the same notebook as Part 1 (track-fuse sets it anyway)
+  OUTPUT_DIR: /kaggle/working/fusion_output
+
+live:
+  OUT_DIR: /kaggle/working/offside
+
+recon3d:
+  OUT_DIR: /kaggle/working
+  MHMR_REPO: /kaggle/working/multi-hmr2              # scripts/setup_multihmr2.sh /kaggle/working/multi-hmr2

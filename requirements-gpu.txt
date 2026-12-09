@@ -1,0 +1,24 @@
+# GPU part of the pipeline: stage 1 (tracking) and stage 4 (3D). Install torch / torchvision for your CUDA first
+# (https://pytorch.org/get-started/locally/), then:  pip install -r requirements.txt -r requirements-gpu.txt
+# They also run on CPU (slowly).
+
+# ── stage 1: tracking (fusion notebook, cell 2: !pip install) ──
+torch
+torchvision
+ultralytics>=8.3.0
+supervision>=0.25.0
+lapx
+# ReID backend (OSNet). If it is missing, Step 1 runs without ReID (as the notebook does).
+cython
+gdown
+tensorboard
+torchreid
+
+# ── stage 4: 3D (3D notebook, setup cell: installed there at run time when missing) ──
+plotly
+transformers>=4.52          # ViTPose++ (POSE_BACKEND = 'vitpose'); weights downloaded from Hugging Face into WEIGHTS_DIR
+rtmlib                      # RTMW whole-body pose (toes / heels); ONNX model downloaded by rtmlib / RTMW_FALLBACK_URL
+onnxruntime-gpu             # or onnxruntime on CPU
+fast-simplification         # body meshes simplified for the 3D scene
+# Multi-HMR 2 (body meshes): bash scripts/setup_multihmr2.sh   (git clone + pip install -e; not on PyPI)
+# The broadcast clip re-encodes with the ffmpeg command-line tool if it is installed (as in the notebook).

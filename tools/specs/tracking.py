@@ -1,0 +1,53 @@
+"""detection-tracking-fusion2d.ipynb, PART 1 (Step 1: detect, track, classify) -> offside.tracking"""
+SPEC = dict(
+    notebook="notebooks/detection-tracking-fusion2d.ipynb",
+    out_dir="src/offside/tracking",
+    common_import="..common",
+    draft_dir="tools/specs/drafts",
+    cells={
+        2: (None, None),                                   # !pip install -> requirements-gpu.txt
+        3: ("setup", "print_environment"),
+        4: ("setup", "check_run_settings"),                # RUN SETTINGS (settings -> config.py)
+        5: ("setup", None),                                # CONFIGURATION (settings -> config.py; frame_range)
+        6: ("setup", "verify_inputs"),
+        7: ("models", "load_models"),
+        8: ("models", "write_tracker_configs"),
+        9: ("helpers", None),
+        10: ("calib3d", None),
+        11: ("calib3d", "load_calibrations"),
+        13: ("reid", "load_reid"),
+        14: ("detect", "init_ball_tile_cache"),
+        15: ("ball_check", "ball_recall_check"),
+        16: ("runner", "run_all_cameras"),
+        17: ("covariance", None),
+        18: ("project", "project_to_world"),
+        19: ("colours", "classify_jersey_colours"),
+        20: ("colours", "build_dataframes"),
+        21: ("save", "save_results"),
+        22: ("ball_tri", "triangulate_ball"),
+        23: ("videos", "annotated_videos"),
+        24: ("videos", "grid_video"),
+        25: ("summary", "print_summary"),
+        26: ("summary", "hand_over"),
+    },
+    config_cells=[4, 5],
+    force_local=["role"],                                  # cell 20: assigned in every if/elif branch before use
+    force_shared=["all_cam", "all_dfs", "combined_df", "WORKERS", "player_model", "ball_model", "ball_model_tiles", "reid"],
+    titles={
+        "setup": "Step 1 setup: environment print, run-settings check, frame range, input verification (STEP 02-04).",
+        "models": "Step 1 models: one player / ball / tiled-ball model set per GPU worker, tracker YAML files (STEP 05-06).",
+        "helpers": "Step 1 helpers: torso crop, jersey colour features, foot point, border test (STEP 07).",
+        "calib3d": "Step 1 3D calibration: tolerant calib3d_camX.json loader, Calib3D camera, checks (STEP 08-09).",
+        "reid": "Step 1 appearance ReID: OSNet extractor and crop quality gates (STEP 09b).",
+        "detect": "Step 1 core: ball candidates (v3) and process_camera (STEP 10).",
+        "ball_check": "Step 1 ball recall check: old tracker path vs v3 (STEP 10b).",
+        "runner": "Step 1 run: every camera, one thread per GPU worker (STEP 11).",
+        "covariance": "Step 1 ground-position covariance from pixel noise (STEP 11b).",
+        "project": "Step 1 projection of detections to the pitch with the 3D calibration (STEP 12).",
+        "colours": "Step 1 jersey colour classification and output dataframes (STEP 13-14).",
+        "save": "Step 1 outputs: cam*_tracks.csv, cam*_embeddings.npy, all_cameras_tracks.csv, tracking_data.pkl, classification_reference.json (STEP 15).",
+        "ball_tri": "Step 1 ball triangulation from the camera rays -> ball_3d.csv (STEP 16).",
+        "videos": "Step 1 annotated videos and 6-camera grid (STEP 17-18).",
+        "summary": "Step 1 summary and hand-over to Step 2 (STEP 19).",
+    },
+)

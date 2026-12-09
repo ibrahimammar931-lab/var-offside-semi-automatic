@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "offside"
+version = "0.1.0"
+description = "Semi-automated offside pipeline (ISSIA-CNR, 6 fixed cameras): calibration, tracking + fusion, live offside detection, 3D decision"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "opencv-python",          # the 2D/3D calibration click windows need the GUI build; use opencv-python-headless on servers
+    "matplotlib",
+    "pyyaml",
+    "tqdm",
+    "scikit-learn",
+]
+
+[project.optional-dependencies]
+# see requirements-gpu.txt for the full list used by stages 1 and 4
+gpu = []
+
+[project.scripts]
+offside = "offside.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,9 @@
+# CPU part of the pipeline (stage 0 calibration, stage 2 fusion, stage 3 offside)
+numpy
+pandas
+scipy
+opencv-python          # the calibration click windows need the GUI build; on a server / Kaggle use opencv-python-headless
+matplotlib
+pyyaml
+tqdm
+scikit-learn

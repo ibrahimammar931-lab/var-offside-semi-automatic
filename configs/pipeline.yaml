@@ -1,0 +1,59 @@
+# Settings of the whole chain, one section per stage. Every key is optional: a missing key keeps the notebook's default
+# (src/offside/<stage>/config.py lists all of them with the notebooks' comments). This file is set up for this project folder:
+#   videos/cam1..6.mp4 (cam2 / cam6 = the mirrored 25 fps versions), calibration_3d_v3/calib3d_cam*.json, weights/ (model files),
+#   runs/ (outputs). On Kaggle use configs/kaggle.yaml instead.
+
+calib2d:                       # notebook calibration01
+  CAMERAS: {cam1: videos/cam1.mp4, cam2: videos/cam2.mp4, cam3: videos/cam3.mp4,
+            cam4: videos/cam4.mp4, cam5: videos/cam5.mp4, cam6: videos/cam6.mp4}
+  OUT_DIR: data/calibration_with_sidelines
+  INPUT_MODE: auto             # "cv2" = click windows (needs a screen and opencv-python, not -headless) | "json" = MANUAL dicts
+
+calib3d:                       # notebook calibration02
+  IN_DIR: data/calibration_with_sidelines      # = calib2d OUT_DIR (`offside calibrate` links them automatically)
+  OUT_DIR: calibration_3d_v3
+
+tracking:                      # fusion notebook, Part 1 (Step 1)
+  DATASET_DIR: .               # VIDEO_NAMES / CALIB_NAMES below are relative to it
+  VIDEO_NAMES: {1: videos/cam1.mp4, 2: videos/cam2.mp4, 3: videos/cam3.mp4, 4: videos/cam4.mp4, 5: videos/cam5.mp4, 6: videos/cam6.mp4}
+  CALIB_NAMES: {1: calibration_3d_v3/calib3d_cam1.json, 2: calibration_3d_v3/calib3d_cam2.json, 3: calibration_3d_v3/calib3d_cam3.json,
+                4: calibration_3d_v3/calib3d_cam4.json, 5: calibration_3d_v3/calib3d_cam5.json, 6: calibration_3d_v3/calib3d_cam6.json}
+  OUTPUT_DIR: runs/output
+  PLAYER_MODEL_NAME: weights/yolo11x.pt          # downloaded there by Ultralytics on first use if missing
+  BALL_MODEL_PATH: weights/best.pt               # fine-tuned YOLOv11m ball model
+  REID_WEIGHTS_PATH: weights/osnet_x1_0_msmt17.pt
+  BEGIN_FRAME: 0
+  END_FRAME: null
+
+fusion:                        # fusion notebook, Part 2 (Step 2)
+  STEP1_TRACKS_DIR: runs/output/tracks           # `offside track-fuse` sets it to tracking OUTPUT_DIR/tracks
+  OUTPUT_DIR: runs/fusion_output
+  BALL_BGS_VIDEO_DIR: videos                     # B1 motion candidates: where cam*.mp4 are
+  BALL_BGS_CALIB_DIR: calibration_3d_v3          # ... and calib3d_cam*.json
+  SEARCH_DIR: null                               # notebook: /kaggle/input
+
+live:                          # pass-frames (settings are read as cfg.NAME, as in the notebook)
+  FUSION_DIR: runs/fusion_output                 # fused_players.csv, fused_ball.csv, fused_members.csv
+  VIDEO_DIR: videos                              # only for the event frames and contact sheets
+  OUT_DIR: runs/offside
+  SEARCH_ROOTS: []                               # notebook: ["/kaggle/input", "/kaggle/working", "."]
+  # ATTACK_DIR: {team_a: 1, team_b: -1}          # known before kick-off; null = estimated on the warm-up
+  # KICK_OVERRIDE: {P003: 1224}                  # operator correction of a kick frame (see the contact sheets)
+
+recon3d:                       # 3d-reconstruction (settings are read as cfg.NAME, as in the notebook)
+  EVENT_ID: null                                 # null = the first event the tracking flagged CLOSE / OFFSIDE (notebook default: 'P005')
+  OFFSIDE_EVENTS: runs/offside/offside_events.json   # `offside run-all` sets it to live OUT_DIR
+  DATASET_DIR: calibration_3d_v3                 # calib3d_cam*.json (read from here only)
+  VIDEO_DIR: videos                              # frames around the kick (RTMW multi-frame fit)
+  MEMBERS_FILE: runs/fusion_output/fused_members.csv
+  TRACKS_FILE: runs/fusion_output/fused_players.csv
+  OUT_DIR: runs/recon3d
+  WEIGHTS_DIR: weights                           # yolo11x.pt, yolo11x-pose.pt, Hugging Face cache (ViTPose++)
+  MHMR_REPO: third_party/multi-hmr2              # scripts/setup_multihmr2.sh clones + installs it there
+  MHMR_CHECKPOINT: weights/multihmr2.pt          # downloaded there by the multihmr2 CLI if missing
+  # RTMW_MODEL: weights/rtmw/<...>/end2end.onnx   # after scripts/download_weights.py (prints the exact path); unset = rtmlib downloads it
+  # RTMW_INPUT_SIZE: [288, 384]
+  # KAGGLE_INPUT / KAGGLE_WORKING / UPLOADS_DIR: extra folders searched when a path above is not set (defaults: the notebook's
+  # /kaggle/input, /kaggle/working, /mnt/user-data/uploads, which do not exist here, so nothing is searched there)
+  # MANUAL_FRAME: 1224                           # manual mode: judge any tracking frame without an event (see config.py)
+
